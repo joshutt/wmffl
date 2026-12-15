@@ -1,0 +1,73 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Admin - Draft Positions{% endblock %}
+
+{% block admin_content %}
+<h2 class="mt-2">{{ season }} Possible Draft Positions</h2>
+
+<p class="text-muted">Each position a team could still end up with in the {{ season }} draft.
+A team with one position has a settled spot. Shown publicly at
+<a href="{{ path('transactions_draft_positions') }}">{{ path('transactions_draft_positions') }}</a>.
+Once this season's draft has picks, this page moves on to the next season.</p>
+
+{% if uncovered is not empty %}
+    <div class="alert alert-warning">
+        No team has
+        {% for position in uncovered %}{{ position }}{{ not loop.last ? ', ' }}{% endfor %}
+        as an option yet.
+    </div>
+{% endif %}
+
+<table class="table table-sm table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>Team</th>
+            <th>Possible Positions</th>
+            <th>Add Position</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in board %}
+        <tr>
+            <td>{{ row.name }}</td>
+            <td>
+                {% for position in row.positions %}
+                    <form class="d-inline" method="post" action="{{ path('admin_draftpositions_remove') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('admin_draftpositions') }}"/>
+                        <input type="hidden" name="teamid" value="{{ row.teamid }}"/>
+                        <input type="hidden" name="position" value="{{ position }}"/>
+                        <button type="submit" class="btn btn-sm btn-wmffl mb-1" title="Remove {{ position }} from {{ row.name }}">
+                            {{ position }} &times;
+                        </button>
+                    </form>
+                {% else %}
+                    <span class="text-muted">none</span>
+                {% endfor %}
+            </td>
+            <td>
+                <form class="form-inline" method="post" action="{{ path('admin_draftpositions_add') }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_draftpositions') }}"/>
+                    <input type="hidden" name="teamid" value="{{ row.teamid }}"/>
+                    <select name="positions[]" class="form-control form-control-sm mr-2" aria-label="Position for {{ row.name }}">
+                        {% for position in positions %}
+                            {% if position not in row.positions %}
+                                <option value="{{ position }}">{{ position }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-wmffl">Add</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<form method="post" action="{{ path('admin_draftpositions_clear') }}"
+      onsubmit="return confirm('Remove every possible position for {{ season }}?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('admin_draftpositions') }}"/>
+    <div class="text-center mt-2">
+        <button type="submit" class="btn btn-wmffl">Clear All for {{ season }}</button>
+    </div>
+</form>
+{% endblock %}
