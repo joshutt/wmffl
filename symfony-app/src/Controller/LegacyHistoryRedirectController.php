@@ -57,6 +57,27 @@ class LegacyHistoryRedirectController extends AbstractController
         return $this->redirectToRoute('history_teammoney', $params, Response::HTTP_MOVED_PERMANENTLY);
     }
 
+    #[Route('/history/{season}Season/protectioncost.php', name: 'legacy_history_protection_cost_php', requirements: ['season' => ProtectionCostController::SEASON_REQUIREMENT])]
+    public function protectionCost(int $season): Response
+    {
+        return $this->redirectToRoute('history_protection_cost', ['season' => $season], Response::HTTP_MOVED_PERMANENTLY);
+    }
+
+    /**
+     * 2002–2009's pages were named for the season they priced, sometimes
+     * filed under the previous season's directory
+     * (2005Season/protectioncost2006.php, 2008Season/protectioncost09.php);
+     * the suffix, not the directory, is the season shown.
+     */
+    #[Route('/history/{dir}Season/protectioncost{target}', name: 'legacy_history_protection_cost_named', requirements: ['dir' => '\d{4}', 'target' => '\d{2}|\d{4}'])]
+    #[Route('/history/{dir}Season/protectioncost{target}.php', name: 'legacy_history_protection_cost_named_php', requirements: ['dir' => '\d{4}', 'target' => '\d{2}|\d{4}'])]
+    public function protectionCostNamed(string $target): Response
+    {
+        $season = strlen($target) === 2 ? 2000 + (int) $target : (int) $target;
+
+        return $this->redirectToRoute('history_protection_cost', ['season' => $season], Response::HTTP_MOVED_PERMANENTLY);
+    }
+
     /**
      * 2024Season/teammoney.php was not a frozen snapshot like its
      * older siblings — it was a second copy of the dynamic ledger
