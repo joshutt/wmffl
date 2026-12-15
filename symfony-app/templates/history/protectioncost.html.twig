@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ season }} Protection Costs{% endblock %}
+
+{#
+ # Markup mirrors the 2026 legacy page (football/history/2026Season/
+ # protectioncost.php): the team tables sit inside an outer
+ # `table w-100`, whose Bootstrap `.table td/th` rules give every inner
+ # row its padding and divider lines — keep that nesting.
+ #}
+{% macro team_table(groupName, players) %}
+    <tr>
+        <th colspan="5">{{ groupName }}</th>
+    </tr>
+    <tr>
+        <th>Player Name</th>
+        <th>Pos</th>
+        <th>Years</th>
+        <th>Extra</th>
+        <th>Total Cost</th>
+    </tr>
+    {% for player in players %}
+        <tr><td>{{ player.name }}</td><td class="text-center">{{ player.pos }}</td><td class="text-center">{{ player.years }}</td><td class="text-center">+{{ player.extra }}</td><td class="text-center">{{ player.total }}</td></tr>
+    {% endfor %}
+    <tr>
+        <td colspan="5">&nbsp;</td>
+    </tr>
+{% endmacro %}
+
+{% block content %}
+    <h1 class="text-center">Protection Costs</h1>
+    <hr/>
+
+    <div class="container text-center">
+        <p>Any player not listed on the chart below will have a protection cost equal to their position's base:</p>
+        <div class="row justify-content-around">
+            <table border="1" class="text-center my-2">
+                <tr>
+                    {% for pos in baseCosts|keys %}
+                        <td>{{ pos }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    {% for cost in baseCosts %}
+                        <td>{{ cost ?? 'N/A' }}</td>
+                    {% endfor %}
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <table class="table w-100">
+        <tr>
+            <td class="w-50 align-top">
+                <table class="text-center border">
+                    {% for groupName, players in columns[0] %}
+                        {{ _self.team_table(groupName, players) }}
+                    {% endfor %}
+                </table>
+            </td>
+            <td>&nbsp;</td>
+            <td class="w-50 align-top">
+                <table class="text-center border">
+                    {% for groupName, players in columns[1] %}
+                        {{ _self.team_table(groupName, players) }}
+                    {% endfor %}
+                </table>
+            </td>
+        </tr>
+    </table>
+{% endblock %}
