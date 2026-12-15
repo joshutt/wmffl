@@ -246,9 +246,6 @@ class SecurityFlowTest extends WebTestCase
         $user = $this->addUser('owner', md5('pw'));
         $this->login('owner', 'pw');
 
-        $this->saveEmails(['newEmail' => 'second@example.com', 'primary' => 'new'], 'wrong');
-        $this->assertSelectorTextContains('main .alert-danger', 'current password');
-
         $this->saveEmails(['newEmail' => 'second@example.com', 'primary' => 'new']);
         $this->assertSelectorTextContains('main .alert-success', 'updated');
         $this->assertSame(['owner@example.com', 'second@example.com'], $user->getEmailAddresses());
@@ -308,11 +305,11 @@ class SecurityFlowTest extends WebTestCase
         $this->client->followRedirect();
     }
 
-    private function saveEmails(array $fields, string $currentPassword = 'pw'): void
+    private function saveEmails(array $fields): void
     {
         $this->client->request('GET', '/account');
         $token = $this->client->getCrawler()->filter('form[action="/account/emails"] input[name=_token]')->attr('value');
-        $this->client->request('POST', '/account/emails', $fields + ['currentPassword' => $currentPassword, '_token' => $token]);
+        $this->client->request('POST', '/account/emails', $fields + ['_token' => $token]);
         $this->client->followRedirect();
     }
 }

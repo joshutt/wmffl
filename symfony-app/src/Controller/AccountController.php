@@ -22,8 +22,9 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\RememberMeBadge
 /**
  * Self-service account page (Phase 18 item 1) - where clicking your name in
  * the navbar goes. Change password; add, remove and choose the primary email
- * address. Every change needs the current password and sends a notice
- * (email changes go to the addresses as they were before the change).
+ * address. A password change needs the current password; email changes rely
+ * on the logged-in session. Every change sends a notice (email changes go to
+ * the addresses as they were before the change).
  * Username and display name stay admin-only. Gated to ROLE_USER in
  * security.yaml.
  */
@@ -84,17 +85,12 @@ class AccountController extends AbstractController
     #[Route('/account/emails', name: 'account_emails', methods: ['POST'])]
     public function updateEmails(
         Request $request,
-        UserPasswordHasherInterface $hasher,
         UserEmailService $emails,
         EntityManagerInterface $em,
         SecurityMailer $mailer,
     ): Response {
         $user = $this->currentUser();
         $this->assertCsrf($request, 'account_emails');
-
-        if (!$hasher->isPasswordValid($user, (string) $request->request->get('currentPassword', ''))) {
-            return $this->fail('Your current password was not correct');
-        }
 
         $before = $user->getEmailAddresses();
         $primaryBefore = $user->getPrimaryEmail();
