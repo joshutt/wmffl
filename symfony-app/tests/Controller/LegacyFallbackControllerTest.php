@@ -39,7 +39,27 @@ class LegacyFallbackControllerTest extends KernelTestCase
         $request = new Request();
         $request->attributes->set(LegacyFallbackController::LEGACY_ATTRIBUTE, true);
 
-        $this->assertSame(204, (new LegacyFallbackController())($request)->getStatusCode());
+        $this->assertSame(200, (new LegacyFallbackController())($request)->getStatusCode());
+    }
+
+    /**
+     * Regression: a 204 hand-off made Response::prepare() blank PHP's
+     * default_mimetype, so legacy pages went out with no Content-Type and
+     * rendered as source.
+     */
+    public function testHandOffDoesNotStripTheLegacyPagesContentType(): void
+    {
+        $request = new Request();
+        $request->attributes->set(LegacyFallbackController::LEGACY_ATTRIBUTE, true);
+
+        $original = ini_get('default_mimetype');
+        ini_set('default_mimetype', 'text/html');
+        try {
+            (new LegacyFallbackController())($request)->prepare($request);
+            $this->assertSame('text/html', ini_get('default_mimetype'));
+        } finally {
+            ini_set('default_mimetype', $original);
+        }
     }
 
     public function testAnyOtherCallerGetsThePlain404(): void

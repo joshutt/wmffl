@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
  * whose first request is a legacy page would look logged out.
  *
  * The front controller marks the request with LEGACY_ATTRIBUTE; for such
- * requests this returns an empty response that index.php discards (only its
+ * requests this returns an empty 200 response that index.php discards (only its
  * cookies are forwarded). Any other caller (tests, sub-requests) gets the
  * plain 404 an unrouted URL always produced, so the branded error page and
  * Phase 13 behaviour are unchanged inside the kernel.
@@ -32,6 +32,10 @@ class LegacyFallbackController
             throw new NotFoundHttpException(sprintf('No route found for "%s %s"', $request->getMethod(), $request->getPathInfo()));
         }
 
-        return new Response('', Response::HTTP_NO_CONTENT);
+        // Deliberately a 200, not a 204: Response::prepare() on any 204/304
+        // calls ini_set('default_mimetype', '') process-wide, which would
+        // strip the Content-Type from the legacy page LegacyBridge emits next
+        // (browsers then render it as plain text under nosniff).
+        return new Response('');
     }
 }
