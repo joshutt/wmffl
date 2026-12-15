@@ -68,7 +68,8 @@ fake session, for the login checks.
 13. **Account page**: name in the navbar goes to `/account` from both
     a Symfony and a legacy page. Change password (wrong current
     rejected, mismatch rejected, <12 rejected, success sends notice).
-    Add a second email and make it primary; remove the first (notice
+    Add a second email and make it primary, with no password prompt;
+    remove the first (notice
     goes to the old address). Removing the primary promotes another;
     there is always exactly one primary. Adding the same address twice
     is refused; an address already used by another user is accepted;

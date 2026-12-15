@@ -166,7 +166,8 @@ remember-me. Fix it before building login on top:
   from current; CSRF; re-hash with the modern hasher; notice to all
   addresses; other sessions' remember-me cookies become invalid.
 - Emails: list with the primary marked; add, remove and "make
-  primary", each requiring the current password and going through
+  primary", allowed for the logged-in user without re-entering the
+  password (CSRF still applies), each going through
   `UserEmailService` (step 2 rules). Each change sends a notice to the
   addresses that existed before the change.
 - Navbar: the name button in `base.html.twig` and `menu.php` links to

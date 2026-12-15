@@ -82,8 +82,9 @@ Out of scope:
    authenticate. Reactivating a user means sending them a set-password
    link from the admin tool.
 3. **Active users who don't return**: see decision 12.
-4. **Email change**: requires the current password; a notice goes to
-   the old address(es). No confirmation link on the new address.
+4. **Email change**: needs only the logged-in session (no password
+   re-entry); a notice goes to the old address(es). No confirmation
+   link on the new address.
 5. **Stay logged in**: opt-in checkbox on the login form, 30 days,
    sliding — the 30-day clock restarts whenever the user visits.
 6. **Password rules**: new passwords (change, reset, set) need at least
