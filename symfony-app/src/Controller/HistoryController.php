@@ -21,7 +21,7 @@ class HistoryController extends AbstractController
     /** Flat legacy pages (1992Season.php); later years are directories. */
     private const FIRST_SEASON = 1992;
     private const LAST_FLAT_SEASON = 2017;
-    private const LAST_SEASON = 2025;
+    private const LAST_SEASON = 2026;
 
     /**
      * Championship-game MVPs, carried over verbatim from the legacy
